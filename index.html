@@ -1,1 +1,42 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f4f1ea"><title>ЛИСТ. — книжная полка</title><link rel="stylesheet" href="style.css"></head><body><header class="top"><a class="brand" href="#">ЛИСТ<span>.</span></a><span class="tagline">Личная библиотека</span><a class="count" href="#library"><b id="total">0</b> книг</a></header><main><section class="hero"><p class="eyebrow">КОЛЛЕКЦИЯ · 2026</p><h1>Книги, к которым<br><i>возвращаются.</i></h1><p class="intro">Фантастика, наука и истории из вашей библиотеки — в одном месте.</p><div class="stats"><span><b id="stat-books">—</b> изданий</span><span><b>5</b> форматов</span><span><b>∞</b> миров</span></div></section><section id="library" class="library"><div class="toolbar"><div><p class="eyebrow">НА ПОЛКЕ</p><h2>Библиотека</h2></div><label class="search"><span>⌕</span><input id="search" placeholder="Название или автор" aria-label="Поиск по названию или автору"></label></div><div id="filters" class="filters"></div><div id="grid" class="grid"></div><p id="empty" class="empty" hidden>Ничего не нашлось. Попробуйте другой запрос.</p></section></main><footer><span>ЛИСТ. · ВАША БИБЛИОТЕКА</span><span>Каталог создан из локальных файлов книг</span></footer><dialog id="detail"><button class="close" aria-label="Закрыть">×</button><div id="detail-content"></div></dialog><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f1ea">
+  <title>ЛИСТ. — книжная полка</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">К содержимому</a>
+  <header class="top">
+    <a class="brand" href="./" aria-label="ЛИСТ — на главную">ЛИСТ<span>.</span></a>
+    <span class="tagline">Личная библиотека</span>
+    <a class="count" href="#library"><b id="total">0</b> книг</a>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow">КОЛЛЕКЦИЯ · 2026</p>
+      <h1 id="hero-title">Книги, к которым<br><i>возвращаются.</i></h1>
+      <p class="intro">Фантастика, наука и истории из вашей библиотеки — в одном месте.</p>
+      <div class="stats"><span><b id="stat-books">—</b> изданий</span><span><b>5</b> форматов</span><span><b>∞</b> миров</span></div>
+    </section>
+    <section id="library" class="library" aria-labelledby="library-title">
+      <div class="toolbar">
+        <div><p class="eyebrow">НА ПОЛКЕ</p><h2 id="library-title">Библиотека</h2></div>
+        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Название или автор" aria-label="Поиск по названию или автору" autocomplete="off"></label>
+      </div>
+      <nav id="filters" class="filters" aria-label="Фильтр по жанру"></nav>
+      <div id="grid" class="grid"></div>
+      <p id="empty" class="empty" role="status" aria-live="polite" hidden>Ничего не нашлось. Попробуйте другой запрос.</p>
+    </section>
+  </main>
+  <footer><span>ЛИСТ. · ВАША БИБЛИОТЕКА</span><span>Каталог создан из локальных файлов книг</span></footer>
+  <dialog id="detail" aria-labelledby="detail-title">
+    <button class="close" type="button" aria-label="Закрыть">×</button>
+    <div id="detail-content"></div>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
