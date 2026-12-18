@@ -37,3 +37,29 @@
 .author-option{display:block;width:100%;padding:10px 12px;border:0;border-radius:9px;background:transparent;color:var(--ink);text-align:left;font:13px 'DM Sans',sans-serif;cursor:pointer}
 .author-option:hover,.author-option.active,.author-option:focus-visible{outline:0;background:#e7e7dc;color:var(--green)}
 @media(max-width:650px){.toolbar{gap:18px}.search-wrap{width:100%}}
+
+
+/* Night viewing: tungsten highlights, cool shadows, fine 35 mm grain */
+:root[data-theme='night']{color-scheme:dark;--paper:#171b1d;--ink:#eee4d1;--muted:#aaa99e;--green:#d0a16b;--line:#3a4140;--soft:#303936;--soft-ink:#e0bd90;--copy:#d0c9b9;--surface:#232a2b;--surface-solid:#202728}
+:root[data-theme='night'] body{background:var(--paper);color:var(--ink);transition:background-color .28s,color .28s}
+:root[data-theme='night'] .hero h1 i{color:#d4a16c;text-shadow:0 0 28px #d4a16c24}
+:root[data-theme='night'] .hero .eyebrow::after{content:'  ·  35 MM  ·  400 ASA';color:#bc8b5d;font-size:9px;letter-spacing:.16em}
+:root[data-theme='night'] .pill{background:var(--soft);color:var(--soft-ink)}
+:root[data-theme='night'] .detail p,:root[data-theme='night'] .detail li{color:var(--copy)}
+:root[data-theme='night'] .close{background:var(--surface-solid);color:var(--ink)}
+:root[data-theme='night'] .search{border-color:var(--line);background:var(--surface);color:var(--muted)}
+:root[data-theme='night'] .search:focus-within{border-color:#bd9469;background:var(--surface-solid);box-shadow:0 2px 14px #0005}
+:root[data-theme='night'] .search input::placeholder{color:#aaa99e}
+:root[data-theme='night'] .author-suggestions{background:var(--surface-solid);box-shadow:0 14px 30px #0008}
+:root[data-theme='night'] .author-option:hover,:root[data-theme='night'] .author-option.active,:root[data-theme='night'] .author-option:focus-visible{background:var(--soft);color:var(--ink)}
+:root[data-theme='night'] .filter-toggle:focus-visible,:root[data-theme='night'] .card-open:focus-visible,:root[data-theme='night'] .filter:focus-visible,:root[data-theme='night'] .close:focus-visible,:root[data-theme='night'] .brand:focus-visible,:root[data-theme='night'] .count:focus-visible,:root[data-theme='night'] .theme-toggle:focus-visible{outline-color:#e0bd90}
+:root[data-theme='night'] dialog::backdrop{background:#080b0bd9}
+:root[data-theme='night'] .image-cover img{filter:saturate(.88) sepia(.05) contrast(1.04) brightness(.9)}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font:500 11px 'DM Sans',sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background-color .2s,border-color .2s,color .2s}
+.theme-toggle svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.theme-toggle:hover{border-color:var(--green)}
+.theme-toggle:active{transform:scale(.96)}
+:root[data-theme='night'] .theme-toggle{background:var(--surface);border-color:#55514a;color:#e2ba88}
+:root[data-theme='night'] body::before{content:'';position:fixed;inset:0;z-index:20;pointer-events:none;opacity:.16;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");background-size:160px 160px}
+:root[data-theme='night'] body::after{content:'';position:fixed;inset:0;z-index:19;pointer-events:none;background:radial-gradient(ellipse at 8% 2%,#a956371c,transparent 30%),radial-gradient(ellipse at center,transparent 48%,#050707a8 115%)}
+:root[data-theme='night'] ::selection{background:#a16d45;color:#fff3df}

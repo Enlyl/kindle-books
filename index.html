@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f1ea">
+  <script>try{if(localStorage.getItem('book-theme')==='night')document.documentElement.dataset.theme='night'}catch{}</script>
   <title>ЛИСТ. — книжная полка</title>
   <link rel="icon" href="favicon.svg?v=c5979e9" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
@@ -13,6 +14,10 @@
   <header class="top">
     <a class="brand" href="./" aria-label="ЛИСТ — на главную">ЛИСТ<span>.</span></a>
     <span class="tagline">Личная библиотека</span>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Включить ночную тему" aria-pressed="false" title="Ночная тема">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 14.1A8.5 8.5 0 0 1 9.9 3.5a8.7 8.7 0 1 0 10.6 10.6Z"></path></svg>
+      <span id="theme-label">Ночь</span>
+    </button>
     <a class="count" href="#library"><b id="total">0</b> книг</a>
   </header>
   <main id="main">
