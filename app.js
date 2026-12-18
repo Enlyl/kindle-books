@@ -25,4 +25,4 @@ let randomizerEnabled=true;try{randomizerEnabled=localStorage.getItem('randomize
 function setRandomizer(enabled,save=false){randomPick.hidden=!enabled;randomizerToggle.textContent=enabled?'Скрыть':'Показать';randomizerToggle.setAttribute('aria-expanded',String(enabled));if(save){try{localStorage.setItem('randomizer-enabled',String(enabled))}catch{}}}
 setRandomizer(randomizerEnabled);
 randomizerToggle.addEventListener('click',()=>setRandomizer(randomPick.hidden,true));
-randomPick.addEventListener('click',()=>{const candidates=currentBooks().filter(b=>b.formats&&b.formats.length);if(!candidates.length){randomStatus.textContent='В текущей подборке нет книг с файлами';return}randomStatus.textContent='';show(candidates[Math.floor(Math.random()*candidates.length)])});
+randomPick.addEventListener('click',()=>{const candidates=currentBooks().filter(b=>b.formats&&b.formats.length&&!readBookIds.has(String(b.id)));if(!candidates.length){randomStatus.textContent='Нет непрочитанных книг с файлами в этой подборке';return}randomStatus.textContent='';show(candidates[Math.floor(Math.random()*candidates.length)])});
