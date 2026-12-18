@@ -37,7 +37,7 @@
     </section>
     <section id="library" class="library" aria-labelledby="library-title">
       <div class="toolbar">
-        <div><p class="eyebrow">НА ПОЛКЕ</p><h2 id="library-title">Библиотека</h2></div>
+        <div class="library-heading"><p class="eyebrow">НА ПОЛКЕ</p><div class="library-title-row"><h2 id="library-title">Библиотека</h2><button id="add-book-open" class="add-book-button" type="button" disabled>+ Добавить книгу</button></div></div>
         <div class="search-wrap">
           <label class="search" for="search">
             <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"></circle><path d="m16 16 4.2 4.2"></path></svg>
@@ -46,16 +46,43 @@
           <div id="author-suggestions" class="author-suggestions" role="listbox" aria-label="Авторы" hidden></div>
         </div>
       </div>
+      <p id="local-book-feedback" class="local-book-feedback" role="status" aria-live="polite" hidden></p>
       <div class="filter-controls"><button id="toggle-filters" class="filter-toggle" type="button" aria-expanded="false" aria-controls="filters">Показать жанры</button><nav id="filters" class="filters" aria-label="Фильтр по жанру" hidden></nav></div>
       <div id="grid" class="grid"></div>
       <p id="empty" class="empty" role="status" aria-live="polite" hidden>Ничего не нашлось. Попробуйте другой запрос.</p>
     </section>
   </main>
   <footer><span>ЛИСТ. · ВАША БИБЛИОТЕКА</span><span>Каталог создан из локальных файлов книг</span></footer>
+  <dialog id="add-book-dialog" class="add-book-dialog" aria-labelledby="add-book-title">
+    <button id="add-book-close" class="close" type="button" aria-label="Закрыть">×</button>
+    <form id="add-book-form">
+      <p class="eyebrow">ЛИЧНАЯ БИБЛИОТЕКА</p>
+      <h2 id="add-book-title">Добавить книгу</h2>
+      <p class="add-book-note">Книга сохранится вместе с выбранными файлами только в этом браузере.</p>
+      <label for="new-book-title">Название</label>
+      <input id="new-book-title" name="title" type="text" maxlength="180" required autocomplete="off">
+      <label for="new-book-author">Автор</label>
+      <input id="new-book-author" name="author" type="text" maxlength="120" required autocomplete="off">
+      <label for="new-book-genres">Жанры</label>
+      <input id="new-book-genres" name="genres" type="text" value="Художественная литература" maxlength="180" placeholder="Фантастика, Роман">
+      <span class="field-hint">Разделяйте жанры запятыми.</span>
+      <label for="new-book-summary">Краткое содержание</label>
+      <textarea id="new-book-summary" name="summary" rows="4" maxlength="3000" placeholder="Можно добавить аннотацию из книги"></textarea>
+      <label for="new-book-files">Файлы книги</label>
+      <input id="new-book-files" name="files" type="file" multiple accept=".epub,.pdf,.mobi,.azw,.azw3">
+      <span class="field-hint">Поддерживаются EPUB, PDF, MOBI, AZW и AZW3. Можно добавить несколько форматов.</span>
+      <p id="add-book-error" class="form-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button class="form-cancel" id="add-book-cancel" type="button">Отмена</button>
+        <button class="form-submit" type="submit">Добавить в библиотеку</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="detail" aria-labelledby="detail-title">
     <button class="close" type="button" aria-label="Закрыть">×</button>
     <div id="detail-content"></div>
   </dialog>
   <script src="app.js"></script>
+  <script src="local-books.js"></script>
 </body>
 </html>
