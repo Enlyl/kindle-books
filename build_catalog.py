@@ -397,11 +397,33 @@ SUMMARY_SOURCES = {
     'кровь, пот и пиксели': 'https://openlibrary.org/works/OL19721368W',
 }
 
+SUPPLEMENTAL_BOOKS = [
+    {
+        'title': 'Замок', 'author': 'Франц Кафка', 'formats': [],
+        'genres': ['Художественная литература', 'Роман', 'Модернизм', 'Экзистенциальная проза', 'Абсурдистская проза'],
+        'summary': 'Землемер К. приезжает в деревню, рассчитывая приступить к работе в Замке. Но чиновники недоступны, распоряжения противоречат друг другу, а местные жители живут по непостижимым правилам. Попытки добиться признания и попасть в Замок превращаются в бесконечное ожидание.',
+        'summarySource': 'https://en.wikipedia.org/wiki/The_Castle_(novel)',
+    },
+    {
+        'title': 'Превращение', 'author': 'Франц Кафка', 'formats': [],
+        'genres': ['Художественная литература', 'Повесть', 'Модернизм', 'Экзистенциальная проза', 'Абсурдистская проза'],
+        'summary': 'Коммивояжёр Грегор Замза однажды просыпается и обнаруживает, что превратился в огромное насекомое. Он больше не может содержать семью, а близкие постепенно отдаляются от него. Повесть исследует отчуждение, чувство долга и то, как меняется отношение к человеку, утратившему привычную роль.',
+        'summarySource': 'https://en.wikipedia.org/wiki/The_Metamorphosis',
+    },
+    {
+        'title': 'Процесс', 'author': 'Франц Кафка', 'formats': [],
+        'genres': ['Художественная литература', 'Роман', 'Модернизм', 'Экзистенциальная проза', 'Абсурдистская проза', 'Психологическая проза'],
+        'summary': 'Банковского служащего Йозефа К. арестовывают, но не сообщают, в чём его обвиняют. Продолжая обычную жизнь, он пытается разобраться в устройстве суда и добиться ясности, однако сталкивается с запутанной системой, где правила и виновность остаются неясными.',
+        'summarySource': 'https://en.wikipedia.org/wiki/The_Trial',
+    },
+]
+
 PALETTES=[('#101d2c','#234862','#e8b86f'),('#261f32','#6e3448','#e5b16f'),('#142925','#2c685e','#e2c988'),('#201b27','#514269','#d9a6a0'),('#22242c','#9a573c','#ecc98a'),('#172338','#354f88','#8ce0d0'),('#2b2022','#6e4635','#e3b793'),('#172b3b','#3f6d83','#d4d8bd'),('#30253c','#754c77','#f0ce72'),('#1c2730','#4f5550','#b8cc9c')]
 
 def svg_cover(book,index):
     genres=' '.join(book['genres']).lower(); s=(book['title']+' '+genres).lower()
-    if any(x in s for x in ['ужас','хоррор','ритуал','триффид','рыбак','скелет','тём']): theme='horror'
+    if book['author']=='Франц Кафка': theme='kafka'
+    elif any(x in s for x in ['ужас','хоррор','ритуал','триффид','рыбак','скелет','тём']): theme='horror'
     elif any(x in s for x in ['data science','данных','наука','астроном','космос','вселен','научпоп','формул','статистик']): theme='science'
     elif any(x in s for x in ['кибер','cyberpunk','техно','робот','искусственный интеллект','сеть','виртуал']): theme='cyber'
     elif any(x in s for x in ['фэнтези','магическ','поттер','дракон','волшеб','пратчетт','сказк']): theme='fantasy'
@@ -412,7 +434,14 @@ def svg_cover(book,index):
     seed=sum((i+1)*ord(c) for i,c in enumerate(book['title']))
     x=90+(seed%420); y=210+(seed//7%270); r=46+(seed%90)
     art=''
-    if theme in {'space','science'}:
+    if theme=='kafka':
+        if book['title']=='Замок':
+            art=f'<path d="M45 555 170 445 238 456 286 388 353 421 430 355 555 464V555Z" fill="#111a24" opacity=".92"/><path d="M206 452V265L238 236 270 265V452M346 430V209L378 178 410 209V430M420 363V258L449 230 479 258V413" fill="#101820" stroke="#dfcda4" stroke-opacity=".68" stroke-width="3"/><path d="M219 296h13v20h-13zm37 0h13v20h-13zm105-45h14v24h-14zm40 0h14v24h-14zm32 20h13v20h-13z" fill="{accent}"/><path d="M55 555H545" stroke="#fff" stroke-opacity=".55"/>'
+        elif book['title']=='Превращение':
+            art=f'<rect x="82" y="180" width="436" height="365" fill="#101820" opacity=".54" stroke="#fff" stroke-opacity=".45"/><path d="M300 180v365M82 365h436M105 205l170 140M495 205 325 345" stroke="#fff" stroke-opacity=".18" stroke-width="3"/><ellipse cx="303" cy="392" rx="118" ry="44" fill="{accent}" opacity=".85" transform="rotate(-18 303 392)"/><circle cx="400" cy="353" r="34" fill="{accent}"/><path d="m280 410-94 72m125-66-23 103m54-116 65 89m-32-124 105-53m-215 73-96-13m151-25-21-105m62 108 66-91m-22 98 112 8" stroke="#111820" stroke-width="12" stroke-linecap="round"/><circle cx="411" cy="345" r="4" fill="#111820"/>'
+        else:
+            art=f'<path d="M80 555V310Q300 82 520 310V555M145 555V325Q300 170 455 325V555M215 555V350Q300 265 385 350V555" fill="none" stroke="#e7dfca" stroke-opacity=".62" stroke-width="4"/><path d="M45 555H555M115 475H485M180 397H420M252 320H348" stroke="#fff" stroke-opacity=".28"/><circle cx="300" cy="431" r="15" fill="{accent}"/><path d="M300 447v54m-16-25 16 13 16-13m-29 81 13-56 13 56" stroke="#101820" stroke-width="10" stroke-linecap="round"/>'
+    elif theme in {'space','science'}:
         art=f'<circle cx="{x}" cy="{y}" r="{r}" fill="{accent}" opacity=".88"/><ellipse cx="{x}" cy="{y}" rx="{r+65}" ry="{max(24,r//3)}" fill="none" stroke="#fff" stroke-opacity=".72" stroke-width="2" transform="rotate(-22 {x} {y})"/><circle cx="{x+150}" cy="{y-90}" r="10" fill="#fff"/><circle cx="{x-175}" cy="{y+105}" r="4" fill="#fff"/>'
         art+=''.join(f'<circle cx="{(seed*i*31)%560+20}" cy="{(seed*i*19)%410+80}" r="{2+i%3}" fill="#fff" opacity=".72"/>' for i in range(1,18))
         if theme=='science': art+=f'<path d="M70 555 Q200 {465+seed%50} 300 535 T530 500" fill="none" stroke="{accent}" stroke-width="3"/><path d="M70 580H530M70 470V580" stroke="#fff" stroke-opacity=".32"/>'
@@ -476,6 +505,7 @@ def main():
             book['summarySource']=SUMMARY_SOURCES[title.casefold()]
         if series: book['series']=series
         books.append(book)
+    books.extend(SUPPLEMENTAL_BOOKS)
     # Merge duplicate editions of a title and combine available formats.
     unique={}
     for book in books:
