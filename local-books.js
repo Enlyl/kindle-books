@@ -1,54 +1,48 @@
 (() => {
+  const STORAGE_KEY = 'leaf-local-books';
+  const LEGACY_DATABASE = 'leaf-local-library';
   const addButton = document.querySelector('#add-book-open');
   const addDialog = document.querySelector('#add-book-dialog');
   const form = document.querySelector('#add-book-form');
   const error = document.querySelector('#add-book-error');
   const feedback = document.querySelector('#local-book-feedback');
-  const fileInput = document.querySelector('#new-book-files');
-  const supportedFormats = new Set(['epub', 'pdf', 'mobi', 'azw', 'azw3']);
   const palette = [
     ['#334b45', '#a86548'], ['#293952', '#7f8f9d'], ['#645342', '#c78e60'],
     ['#46465c', '#8d6d77'], ['#334755', '#79928a'], ['#725644', '#bd986b']
   ];
-  let db;
+  let localBooks = [];
   let loaded = false;
 
-  function openDatabase() {
-    if (!window.indexedDB) return Promise.reject(new Error('IndexedDB недоступна'));
-    return new Promise((resolve, reject) => {
-      const request = indexedDB.open('leaf-local-library', 1);
-      request.onupgradeneeded = () => {
+  function readLegacyBooks() {
+    if (!window.indexedDB) return Promise.resolve([]);
+    return new Promise(resolve => {
+      let request;
+      try {
+        request = indexedDB.open(LEGACY_DATABASE);
+      } catch {
+        resolve([]);
+        return;
+      }
+      request.onupgradeneeded = () => request.transaction.abort();
+      request.onerror = () => resolve([]);
+      request.onsuccess = () => {
         const database = request.result;
-        if (!database.objectStoreNames.contains('books')) database.createObjectStore('books', { keyPath: 'id' });
-        if (!database.objectStoreNames.contains('files')) database.createObjectStore('files', { keyPath: 'id' });
+        if (!database.objectStoreNames.contains('books')) {
+          database.close();
+          resolve([]);
+          return;
+        }
+        const transaction = database.transaction('books', 'readonly');
+        const booksRequest = transaction.objectStore('books').getAll();
+        booksRequest.onsuccess = () => {
+          database.close();
+          resolve(booksRequest.result);
+        };
+        booksRequest.onerror = () => {
+          database.close();
+          resolve([]);
+        };
       };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
-  }
-
-  const dbReady = openDatabase();
-  dbReady.catch(() => {});
-
-  function readAll(storeName) {
-    return new Promise((resolve, reject) => {
-      const request = db.transaction(storeName, 'readonly').objectStore(storeName).getAll();
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
-  }
-
-  function writeBook(book, files) {
-    return new Promise((resolve, reject) => {
-      const transaction = db.transaction(['books', 'files'], 'readwrite');
-      transaction.objectStore('books').put(book);
-      files.forEach((file, index) => {
-        const ref = book.localFiles[index];
-        transaction.objectStore('files').put({ id: ref.id, name: file.name, blob: file.slice(0, file.size, file.type) });
-      });
-      transaction.oncomplete = () => resolve();
-      transaction.onerror = () => reject(transaction.error);
-      transaction.onabort = () => reject(transaction.error || new Error('Сохранение прервано'));
     });
   }
 
@@ -72,29 +66,40 @@
     render();
   }
 
+  function showFeedback(message) {
+    feedback.textContent = message;
+    feedback.hidden = !message;
+  }
+
   async function loadLocalBooks() {
     if (loaded) return;
     loaded = true;
     try {
-      db = await dbReady;
-      books.push(...await readAll('books'));
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      if (!Array.isArray(saved)) throw new Error('Invalid local book list');
+      const savedIds = new Set(saved.map(book => String(book.id)));
+      const previous = await readLegacyBooks();
+      const migrated = previous
+        .filter(book => !savedIds.has(String(book.id)))
+        .map(book => {
+          const metadata = { ...book };
+          delete metadata.localFiles;
+          return { ...metadata, formats: [], local: true, summary: metadata.summary || '\u0410\u043d\u043d\u043e\u0442\u0430\u0446\u0438\u044f \u043d\u0435 \u0434\u043e\u0431\u0430\u0432\u043b\u0435\u043d\u0430.' };
+        });
+      localBooks = [...saved, ...migrated];
+      if (migrated.length) localStorage.setItem(STORAGE_KEY, JSON.stringify(localBooks));
+      books.push(...localBooks);
       books.sort((a, b) => a.title.localeCompare(b.title, 'ru'));
       refreshCatalog();
       addButton.disabled = false;
     } catch {
       addButton.disabled = true;
-      feedback.textContent = 'Локальное хранилище недоступно в этом браузере.';
-      feedback.hidden = false;
+      showFeedback('\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u043f\u0440\u043e\u0447\u0438\u0442\u0430\u0442\u044c localStorage. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430.');
     }
   }
 
   document.addEventListener('base-library-loaded', loadLocalBooks);
   if (window.baseLibraryReady) loadLocalBooks();
-
-  function showFeedback(message) {
-    feedback.textContent = message;
-    feedback.hidden = !message;
-  }
 
   function xmlEscape(value) {
     return value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[char]));
@@ -141,35 +146,28 @@
     if (event.target === addDialog) addDialog.close();
   });
 
-  form.addEventListener('submit', async event => {
+  form.addEventListener('submit', event => {
     event.preventDefault();
     error.hidden = true;
-    const files = [...fileInput.files];
-    const invalid = files.find(file => !supportedFormats.has((file.name.split('.').pop() || '').toLowerCase()));
-    if (invalid) {
-      error.textContent = 'Выберите EPUB, PDF, MOBI, AZW или AZW3.';
-      error.hidden = false;
-      return;
-    }
     const submit = form.querySelector('[type="submit"]');
     submit.disabled = true;
     submit.textContent = '\u0421\u043e\u0445\u0440\u0430\u043d\u044f\u044e\u2026';
     try {
-      db = await dbReady;
-      const id = 'local-' + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2));
-      const localFiles = files.map((file, index) => ({ id: id + '-' + index, name: file.name }));
-      const formats = [...new Set(files.map(file => file.name.split('.').pop().toUpperCase()))];
+      const id = 'local-' + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2));
       const genres = [...new Set(document.querySelector('#new-book-genres').value.split(/[,\n\uFF0C]/).map(item => item.trim()).filter(Boolean))];
       const title = document.querySelector('#new-book-title').value.trim();
       const author = document.querySelector('#new-book-author').value.trim();
       const book = {
         id, title, author,
+        genre: genres[0] || '\u0425\u0443\u0434\u043e\u0436\u0435\u0441\u0442\u0432\u0435\u043d\u043d\u0430\u044f \u043b\u0438\u0442\u0435\u0440\u0430\u0442\u0443\u0440\u0430',
         genres: genres.length ? genres : ['\u0425\u0443\u0434\u043e\u0436\u0435\u0441\u0442\u0432\u0435\u043d\u043d\u0430\u044f \u043b\u0438\u0442\u0435\u0440\u0430\u0442\u0443\u0440\u0430'],
-        formats, localFiles, local: true,
+        formats: [], reviews: [], local: true,
         summary: document.querySelector('#new-book-summary').value.trim() || '\u0410\u043d\u043d\u043e\u0442\u0430\u0446\u0438\u044f \u043d\u0435 \u0434\u043e\u0431\u0430\u0432\u043b\u0435\u043d\u0430.',
         cover: createCover(title, author)
       };
-      await writeBook(book, files);
+      const nextLocalBooks = [...localBooks, book];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextLocalBooks));
+      localBooks = nextLocalBooks;
       books.push(book);
       books.sort((a, b) => a.title.localeCompare(b.title, 'ru'));
       genre = '\u0412\u0441\u0435';
@@ -178,10 +176,10 @@
       refreshCatalog();
       form.reset();
       addDialog.close();
-      showFeedback(`Добавлена книга «${title}». Она сохранена в этом браузере.`);
+      showFeedback(`Добавлена карточка «${title}». Она сохранена в localStorage этого браузера.`);
       document.querySelector('#library').scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch {
-      error.textContent = 'Не удалось сохранить книгу. Возможно, в браузере закончилось место.';
+      error.textContent = 'Не удалось сохранить карточку. Возможно, localStorage недоступно или заполнено.';
       error.hidden = false;
     } finally {
       submit.disabled = false;
@@ -189,39 +187,24 @@
     }
   });
 
-  document.querySelector('#detail-content').addEventListener('click', async event => {
-    const download = event.target.closest('.local-file-download');
-    if (download) {
-      const request = db.transaction('files', 'readonly').objectStore('files').get(download.dataset.localFileId);
-      request.onsuccess = () => {
-        if (!request.result) return;
-        const url = URL.createObjectURL(request.result.blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = request.result.name;
-        document.body.append(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 30000);
-      };
-      return;
-    }
+  document.querySelector('#detail-content').addEventListener('click', event => {
     const remove = event.target.closest('.delete-local-book');
     if (!remove) return;
-    const detail = document.querySelector('#detail-content');
-    const title = detail.querySelector('h2').textContent;
-    const card = books.find(book => book.local && book.title === title);
-    if (!card || !confirm(`Удалить «${card.title}» и сохранённые файлы из этого браузера?`)) return;
-    const transaction = db.transaction(['books', 'files'], 'readwrite');
-    transaction.objectStore('books').delete(card.id);
-    card.localFiles.forEach(file => transaction.objectStore('files').delete(file.id));
-    transaction.oncomplete = () => {
-      books.splice(books.indexOf(card), 1);
-      readBookIds.delete(String(card.id));
-      try { localStorage.setItem('read-book-ids', JSON.stringify([...readBookIds])); } catch {}
-      document.querySelector('#detail').close();
-      refreshCatalog();
-      showFeedback(`Книга «${card.title}» удалена из этой библиотеки.`);
-    };
+    const book = localBooks.find(item => item.id === remove.dataset.bookId);
+    if (!book || !confirm(`Удалить карточку «${book.title}» из этого браузера?`)) return;
+    const remaining = localBooks.filter(item => item !== book);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(remaining));
+    } catch {
+      showFeedback('Не удалось удалить карточку из localStorage.');
+      return;
+    }
+    localBooks = remaining;
+    books.splice(books.indexOf(book), 1);
+    readBookIds.delete(String(book.id));
+    try { localStorage.setItem('read-book-ids', JSON.stringify([...readBookIds])); } catch {}
+    document.querySelector('#detail').close();
+    refreshCatalog();
+    showFeedback(`Карточка «${book.title}» удалена из этого браузера.`);
   });
 })();

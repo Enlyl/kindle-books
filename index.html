@@ -58,7 +58,7 @@
     <form id="add-book-form">
       <p class="eyebrow">ЛИЧНАЯ БИБЛИОТЕКА</p>
       <h2 id="add-book-title">Добавить книгу</h2>
-      <p class="add-book-note">Книга сохранится вместе с выбранными файлами только в этом браузере.</p>
+      <p class="add-book-note">Добавляется карточка книги без файла. Данные хранятся только в localStorage этого браузера; обложка создаётся автоматически.</p>
       <label for="new-book-title">Название</label>
       <input id="new-book-title" name="title" type="text" maxlength="180" required autocomplete="off">
       <label for="new-book-author">Автор</label>
@@ -68,9 +68,6 @@
       <span class="field-hint">Разделяйте жанры запятыми.</span>
       <label for="new-book-summary">Краткое содержание</label>
       <textarea id="new-book-summary" name="summary" rows="4" maxlength="3000" placeholder="Можно добавить аннотацию из книги"></textarea>
-      <label for="new-book-files">Файлы книги</label>
-      <input id="new-book-files" name="files" type="file" multiple accept=".epub,.pdf,.mobi,.azw,.azw3">
-      <span class="field-hint">Поддерживаются EPUB, PDF, MOBI, AZW и AZW3. Можно добавить несколько форматов.</span>
       <p id="add-book-error" class="form-error" role="alert" hidden></p>
       <div class="form-actions">
         <button class="form-cancel" id="add-book-cancel" type="button">Отмена</button>
