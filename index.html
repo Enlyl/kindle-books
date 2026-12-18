@@ -58,22 +58,51 @@
     <form id="add-book-form">
       <p class="eyebrow">ЛИЧНАЯ БИБЛИОТЕКА</p>
       <h2 id="add-book-title">Добавить книгу</h2>
-      <p class="add-book-note">Добавляется карточка книги без файла. Данные хранятся только в localStorage этого браузера; обложка создаётся автоматически.</p>
+      <p class="add-book-note">Добавляется карточка без файла. Данные хранятся в localStorage этого браузера; обложку можно сгенерировать, выбрать из каталога или загрузить свою.</p>
       <label for="new-book-title">Название</label>
       <input id="new-book-title" name="title" type="text" maxlength="180" required autocomplete="off">
       <label for="new-book-author">Автор</label>
       <input id="new-book-author" name="author" type="text" maxlength="120" required autocomplete="off">
-      <label for="new-book-genres">Жанры</label>
-      <input id="new-book-genres" name="genres" type="text" value="Художественная литература" maxlength="180" placeholder="Фантастика, Роман">
-      <span class="field-hint">Разделяйте жанры запятыми.</span>
+      <label for="genre-entry">Жанры</label>
+      <div class="genre-field">
+        <div id="selected-genres" class="selected-genres" aria-label="Выбранные жанры" aria-live="polite"></div>
+        <div class="genre-entry-wrap">
+          <input id="genre-entry" type="text" role="combobox" aria-autocomplete="list" aria-controls="genre-suggestions" aria-expanded="false" autocomplete="off" placeholder="Начните вводить жанр">
+          <div id="genre-suggestions" class="genre-suggestions" role="listbox" hidden></div>
+        </div>
+      </div>
+      <span class="field-hint">Можно выбрать несколько жанров или добавить свой: вводите жанр и нажимайте Enter.</span>
       <label for="new-book-summary">Краткое содержание</label>
       <textarea id="new-book-summary" name="summary" rows="4" maxlength="3000" placeholder="Можно добавить аннотацию из книги"></textarea>
+      <label>Обложка</label>
+      <div class="cover-preview-row">
+        <img id="cover-preview" class="cover-preview" alt="Предпросмотр обложки">
+        <div class="cover-preview-actions">
+          <p class="field-hint">Выберите свою обложку или возьмите одну из каталога.</p>
+          <button id="choose-cover" class="cover-action" type="button">Выбрать обложку</button>
+          <button id="reset-cover" class="cover-action cover-action-secondary" type="button">Сгенерировать обложку</button>
+        </div>
+      </div>
       <p id="add-book-error" class="form-error" role="alert" hidden></p>
       <div class="form-actions">
         <button class="form-cancel" id="add-book-cancel" type="button">Отмена</button>
         <button class="form-submit" type="submit">Добавить в библиотеку</button>
       </div>
     </form>
+  </dialog>
+  <dialog id="cover-picker-dialog" class="cover-picker-dialog" aria-labelledby="cover-picker-title">
+    <button id="cover-picker-close" class="close" type="button" aria-label="Закрыть">×</button>
+    <div class="cover-picker-content">
+      <p class="eyebrow">ОБЛОЖКА КНИГИ</p>
+      <h2 id="cover-picker-title">Выбрать обложку</h2>
+      <label for="cover-file-input" class="cover-upload-label">Загрузить своё изображение
+        <input id="cover-file-input" class="cover-file-input" type="file" accept="image/jpeg,image/png,image/webp">
+      </label>
+      <p id="cover-error" class="form-error" role="alert" hidden></p>
+      <label for="cover-search" class="cover-search-label">Или выбрать обложку из библиотеки</label>
+      <input id="cover-search" class="cover-search" type="search" placeholder="Найти книгу по названию или автору" autocomplete="off">
+      <div id="cover-options" class="cover-options" role="group" aria-label="Обложки книг из каталога"></div>
+    </div>
   </dialog>
   <dialog id="detail" aria-labelledby="detail-title">
     <button class="close" type="button" aria-label="Закрыть">×</button>
