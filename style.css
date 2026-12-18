@@ -2,6 +2,7 @@
 
 .image-cover{padding:0;background:#e8e5dd}.image-cover:before,.image-cover:after{display:none}.image-cover img{display:block;width:100%;height:100%;object-fit:cover}.detail .image-cover{box-shadow:0 12px 25px #1113}.detail h4:first-of-type{margin-top:20px}
 .filter-controls{margin-bottom:30px}.filter-controls .filters{margin:12px 0 0}.filter-toggle{border:0;background:transparent;padding:8px 0;color:var(--green);font:600 12px 'DM Sans';text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:40px}.filter-toggle:focus-visible{outline:2px solid #20251f;outline-offset:3px}.filters[hidden]{display:none}
+.summary-source{font-size:12px;margin-top:-8px}.summary-source a{color:var(--green);text-underline-offset:3px}
 
 /* Keyboard and touch interaction */
 .skip-link{position:absolute;top:-100px;left:20px;z-index:10;padding:12px 16px;background:#fff;color:var(--ink);border:2px solid var(--green)}
