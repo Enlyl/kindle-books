@@ -337,11 +337,12 @@ def genres_for(title, author, source_text, subjects, suffix):
     return g
 
 def synopsis(title, author, genres, source_text):
-    # A compact editorial capsule based on bibliographic context and file text signals.
-    if 'Нон-фикшн' in genres:
-        return f'Нон-фикшн о теме «{title}». Книга разбирает ключевые понятия и практические вопросы предмета; точный охват зависит от издания в вашей библиотеке.'
-    main=next((x for x in genres if x not in {'Художественная литература','Сборник рассказов'}),'роман')
-    return f'«{title}» — {main.lower()} автора {author}. История разворачивается в жанровом мире книги и исследует характеры, выбор героев и последствия их решений.'
+    # Use the publisher's embedded annotation when present. Never invent a plot summary.
+    annotation = re.sub(r'<[^>]+>', ' ', html.unescape(source_text or ''))
+    annotation = re.sub(r'\s+', ' ', annotation).strip()
+    if annotation:
+        return annotation
+    return 'В файле книги аннотация не найдена.'
 
 PALETTES=[('#101d2c','#234862','#e8b86f'),('#261f32','#6e3448','#e5b16f'),('#142925','#2c685e','#e2c988'),('#201b27','#514269','#d9a6a0'),('#22242c','#9a573c','#ecc98a'),('#172338','#354f88','#8ce0d0'),('#2b2022','#6e4635','#e3b793'),('#172b3b','#3f6d83','#d4d8bd'),('#30253c','#754c77','#f0ce72'),('#1c2730','#4f5550','#b8cc9c')]
 
@@ -400,7 +401,7 @@ def main():
         title,author,series=clean_stem(key); formats=sorted({p.suffix[1:].upper() for p in paths})
         subjects=[]; desc=''; snippets=[]; actual_title=''; actual_author=''
         for path in paths:
-            meta=read_epub(path) if path.suffix.lower()=='.epub' else read_pdf(path) if path.suffix.lower()=='.pdf' else {}
+            meta=read_epub(path) if path.suffix.lower()=='.epub' else read_pdf(path) if path.suffix.lower()=='.pdf' else mobi_exth(path) if path.suffix.lower() in {'.mobi','.azw','.azw3'} else {}
             if not actual_title and meta.get('title'): actual_title=meta['title'][0]
             if not actual_author and meta.get('creator'): actual_author=meta['creator'][0]
             subjects += meta.get('subject',[])
@@ -415,7 +416,7 @@ def main():
         signals=' '.join((desc+' '+' '.join(snippets[:35]))[:4500])
         genres=genres_for(title,author,signals,subjects,paths[0].suffix.lower())
         book={'id':str(i),'title':title,'author':author,'formats':formats,'genres':genres,'genre':genres[0],
-              'summary':synopsis(title,author,genres,signals),'reviews':[], 'cover':f'covers/{i}.svg'}
+              'summary':synopsis(title,author,genres,desc),'reviews':[], 'cover':f'covers/{i}.svg'}
         if series: book['series']=series
         books.append(book)
     # Merge duplicate editions of a title and combine available formats.

@@ -25,9 +25,9 @@
     <section id="library" class="library" aria-labelledby="library-title">
       <div class="toolbar">
         <div><p class="eyebrow">НА ПОЛКЕ</p><h2 id="library-title">Библиотека</h2></div>
-        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Название или автор" aria-label="Поиск по названию или автору" autocomplete="off"></label>
+        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Название или автор" aria-label="Поиск по названию или автору" autocomplete="off" list="author-suggestions"><datalist id="author-suggestions"></datalist></label>
       </div>
-      <nav id="filters" class="filters" aria-label="Фильтр по жанру"></nav>
+      <div class="filter-controls"><button id="toggle-filters" class="filter-toggle" type="button" aria-expanded="true" aria-controls="filters">Скрыть жанры</button><nav id="filters" class="filters" aria-label="Фильтр по жанру"></nav></div>
       <div id="grid" class="grid"></div>
       <p id="empty" class="empty" role="status" aria-live="polite" hidden>Ничего не нашлось. Попробуйте другой запрос.</p>
     </section>
